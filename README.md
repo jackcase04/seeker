@@ -1,83 +1,51 @@
-# Sequential Keypoint Density Estimator  
-## *An Overlooked Baseline of Skeleton-Based Video Anomaly Detection*  
-#### **ICCV 2025 • Highlight Paper**
+# Earlier Emergency Stops from Human Reactions: Extending SeeKer to Supplement Emergency Stops with Flinch Detection
 
----
-
-This repository provides the **official implementation** of the paper:  
-> **"Sequential Keypoint Density Estimator: An Overlooked Baseline of Skeleton-Based Video Anomaly Detection"**  
-> by *Anja Delić, Matej Grcić, and Siniša Šegvić.*
-
----
-
-[![Conference](https://img.shields.io/badge/ICCV-2025-blue.svg)](https://iccv2025.thecvf.com)
-[![arXiv](https://img.shields.io/badge/arXiv-2506.18368-b31b1b.svg)](https://arxiv.org/abs/2506.18368)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Stars](https://img.shields.io/github/stars/adelic99/seeker.svg?style=social)](https://github.com/adelic99/seeker)
 
----
-
-<!-- ## 🧩 Overview
-
-**SeeKer** (Sequential Keypoint Density Estimator) is a lightweight and efficient baseline for **skeleton-based video anomaly detection**.  
-It models the conditional density of each keypoint across time and flags motion patterns with low probability as anomalies.  
-
-Despite its simplicity, **SeeKer** achieves **state-of-the-art performance** on UBnormal and MSAD-HR datasets, and remains highly reproducible and interpretable. -->
-
-<!-- <p align="center">
-  <img src="docs/overview.png" width="80%" alt="Model Overview"/>
-</p> -->
-
----
-
-## 🚀 Getting Started
+## Getting Started
 
 ### 1. Installation
 
 Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/yourusername/SeeKer.git
-cd SeeKer
+git clone git@github.com:yourusername/seeker.git
+cd seeker
 pip install torch --index-url https://download.pytorch.org/whl/cu128
 pip install -r requirements.txt
 ```
 
-### 2. Training
+### 2. Gathering clips
+
+#### 2.1 Converting to proper format
+
+Record the proper amount of clips for each configuration (train, validate, test), and place them in a folder in the root called `video/` (untracked by git).
+If the videos were filmed on an iPhone, or another camera that uses `.mov` format, they must be converted to `.mp4` format. There is a helper script in the `bash` directory that can do this with `ffmpeg`.
+
+- NOTE: Before running the script, ensure the `.mov` clips are in the `video/mov/` folder. The `.mp4` files will land in the `video/mp4` folder.
+
+#### 2.2 Generating skeltons from clips
+
+Once the `video/mp4/` folder is populated with `.mp4` videos, you can use the `bash/extract_poses.sh` script to extract all poses from the `.mp4` videos. This calls the `extract_poses.py` script for each `.mp4` in the folder. This will take a while. Once finished, all the JSON files for each `.mp4` will have a JSON in `data/workspace/pose/`. They will also have an annotated `.mp4` with the skeleton in `video/annotated`. These can be viewed to ensure the pipeline is working properly, then deleted if you like.
+
+#### 2.3 Organize folders
+
+Lastly, organize the folders for the next steps to work properly. In `data/workspace/pose/`, create `train`, `validation`, and `test` folders. Organize the JSON's into these folders accordingly. Do the same inside the `video/mp4/` folder, with `train`, `validation`, and `test` folders.
+
+### 3. Training
 ```bash
 python seeker.py --args
 ```
 
 
-### 3. Evaluation
+### 4. Evaluation
 ```bash
 python seeker.py --checkpoint PATH --args
 ```
 
-
-## 📊 Results
-| Dataset      | AUROC       | Gain over prior SOTA  |
-| ------------ | ----------- | --------------------- |
-| UBnormal     | **77.9**    | +5.1                  |
-| UBnormal-HR  | **78.9**    | +7.4                  |
-| MSAD-HR      | **61.1**    | +5.4                  |
-| ShanghaiTech | **85.5**    | competitive           |
+## Acknowledgments
+This implementation is built upon the codebase from [SeeKer](https://github.com/adelic99/seeker)
 
 
-## 🧠 Citation
-If you find this work useful in your research, please consider citing:
-```bibtex
-@article{delic2025sequential,
-  title={Sequential keypoint density estimator: an overlooked baseline of skeleton-based video anomaly detection},
-  author={Deli{\'c}, Anja and Gr{\v{c}}i{\'c}, Matej and {\v{S}}egvi{\'c}, Sini{\v{s}}a},
-  journal={arXiv preprint arXiv:2506.18368},
-  year={2025}
-}
-```
-
-## 🤝 Acknowledgments
-This implementation is built upon the codebase from [STG-NF](https://github.com/orhir/STG-NF) (Orhir et al.).
-
-
-## 📄 License
+## License
 This project is released under the MIT License.
