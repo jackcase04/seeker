@@ -34,7 +34,7 @@ Lastly, organize the folders for the next steps to work properly. In `data/works
 
 ### 3. Training
 ```bash
-python seeker.py --args
+python -m src.seeker --dataset workspace --seed 0 --model_lr 1e-4
 ```
 
 
