@@ -108,6 +108,10 @@ def gen_dataset(person_json_root, filter_conf=None,**dataset_args):
             type, scene_id, clip_id = \
                 re.findall('(abnormal|normal)_scene_(\d+)_scenario(.*)_alphapose_.*', person_dict_fn)[0]
             clip_id = type + "_" + clip_id
+        elif dataset == "workspace":
+            # Clip id ends up being "Training1", "Calibration1", etc
+            clip_id = person_dict_fn.replace("_alphapose_tracked_person.json", "")
+            scene_id = dataset
         elif dataset == "avenue":
             clip_id = person_dict_fn[:2]
             scene_id = clip_id

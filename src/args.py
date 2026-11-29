@@ -23,6 +23,19 @@ def init_sub_args(args):
             "test": os.path.join(args.data_dir, args.dataset, "test/"),
         }
 
+    elif args.dataset == "workspace":
+        args.vid_path = {
+            "train": os.path.join("video", "mp4", "train"),
+            "validate": os.path.join("video", "mp4", "validation"),
+            "test": os.path.join("video", "mp4", "test"),
+        }
+
+        args.pose_path = {
+            "train": os.path.join(args.data_dir, args.dataset, "pose", "train/"),
+            "validate": os.path.join(args.data_dir, args.dataset, "pose", "validation/"),
+            "test": os.path.join(args.data_dir, args.dataset, "pose", "test/"),
+        }
+
     else:
         dataset = "UBnormal" if args.dataset == "UBnormal" else "ShanghaiTech"
         if (
@@ -97,7 +110,7 @@ def init_parser(default_data_dir="./data", default_exp_dir="./exp_dir"):
         "--dataset",
         type=str,
         default="UBnormal",
-        choices=["ShanghaiTech", "ShanghaiTech-HR", "UBnormal", "avenue", "MSAD"],
+        choices=["ShanghaiTech", "ShanghaiTech-HR", "UBnormal", "avenue", "MSAD", "workspace"],
         help="Dataset for Eval",
     )
     parser.add_argument(

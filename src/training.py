@@ -103,7 +103,7 @@ class SeeKerTrainer:
 
             val_gt_dir = os.path.join("data", self.dataset, "gt", "validation")
             has_val_gt = os.path.isdir(val_gt_dir) and len(os.listdir(val_gt_dir)) > 0
-            if self.dataset == "UBnormal" and not has_val_gt:
+            if self.dataset in ("UBnormal", "workspace") and not has_val_gt:
                 auc_val = 0
             elif self.dataset not in ["ShangaiTech", "MSAD"]:
                 auc_val = self.validate()

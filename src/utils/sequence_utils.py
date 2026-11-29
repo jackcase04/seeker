@@ -18,6 +18,8 @@ def clip_to_segments(clip_dict, start_ofst=0, seg_stride=1, seg_len=12, scene_id
             key = ('{:02d}'.format(int(clip_id)))
         elif dataset == 'MSAD':
             key = ('{}_{:04d}_{:02d}'.format(scene_id, int(clip_id), int(idx)))
+        elif dataset == 'workspace':
+            key = ('{}_{:02d}'.format(clip_id, int(idx)))
         else:
             key = ('{:02d}_{:04d}_{:02d}'.format(int(scene_id), int(clip_id), int(idx)))
         person_keys[key] = sing_pose_keys
@@ -141,6 +143,8 @@ def split_person_sequence_to_segments(single_pose_np, single_pose_meta, single_p
                 pose_segs_meta.append([int(scene_id), clip_id, int(single_pose_meta[0]), int(start_key)])
             elif dataset == "MSAD":
                 pose_segs_meta.append([scene_id, int(clip_id), int(single_pose_meta[0]), int(start_key)])
+            elif dataset == "workspace":
+                pose_segs_meta.append([scene_id, clip_id, int(single_pose_meta[0]), int(start_key)])
             else:
                 pose_segs_meta.append([int(scene_id), int(clip_id), int(single_pose_meta[0]), int(start_key)])
     return pose_segs_np, pose_segs_meta, pose_score_np
