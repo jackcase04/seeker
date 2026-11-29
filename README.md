@@ -41,10 +41,16 @@ The data will also need to be cleaned, so run `python -m src.utils.clean_pose_js
 python -m src.seeker --dataset workspace --seed 0 --model_lr 1e-4
 ```
 
-
 ### 4. Evaluation
+
+#### 4.1 Base SeeKer Test:
 ```bash
-python seeker.py --checkpoint PATH --args
+python -m src.seeker --dataset workspace --checkpoint exp_dir/workspace/<checkpoint_folder>/checkpoint_best.pth
+```
+
+#### 4.2 Detect Flinches Test:
+```bash
+python -m src.detect_flinch exp_dir/workspace/<checkpoint_folder>/checkpoint_best.pth clear
 ```
 
 ## Acknowledgments
