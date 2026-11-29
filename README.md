@@ -32,6 +32,10 @@ Once the `video/mp4/` folder is populated with `.mp4` videos, you can use the `b
 
 Lastly, organize the folders for the next steps to work properly. In `data/workspace/pose/`, create `train`, `validation`, and `test` folders. Organize the JSON's into these folders accordingly. Do the same inside the `video/mp4/` folder, with `train`, `validation`, and `test` folders.
 
+#### 2.4 Data cleaning
+
+The data will also need to be cleaned, so run `python -m src.utils.clean_pose_json.py data/workspace/pose_raw data/workspace/pose video/mp4` to clean the data in place. This removes the first and last 6 seconds of the video, drops person with ID: 0, and drops frames that teleport and latch onto another object.
+
 ### 3. Training
 ```bash
 python -m src.seeker --dataset workspace --seed 0 --model_lr 1e-4
