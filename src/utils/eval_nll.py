@@ -3,7 +3,7 @@ Helper script to view the average training loss (NLL) of a checkpoint over every
 instead of the last-batch value the training progress bar shows.
 
 Usage:
-    python -m src.eval_nll exp_dir/workspace/<timestamp>/checkpoint_best.pth train validation
+    python -m src.utils.eval_nll exp_dir/workspace/<timestamp>/checkpoint_best.pth train validation
 """
 
 import sys
@@ -14,23 +14,8 @@ from src.dataset import SkeletonSequenceDataset
 from src.models.partial_autoregressive import PartialAutoregressiveFC
 from src.training import SeeKerTrainer
 
-
-def mean_nll(trainer, dataset, device):
-    loader = DataLoader(dataset, batch_size=1024, shuffle=False, num_workers=0)
-    total, count = 0.0, 0
-    per_seg = []
-    with torch.no_grad():
-        for data_arr in loader:
-            x = torch.permute(data_arr[0], (0, 2, 3, 1))[..., :2].to(device).float()
-            nll = -trainer.joint_lnp(x).sum(-1)
-            per_seg.append(nll.cpu())
-            total += nll.sum().item()
-            count += nll.shape[0]
-    return total / count, torch.cat(per_seg)
-
-
 ckpt_path, splits = sys.argv[1], sys.argv[2:]
-ckpt = torch.load(ckpt_path, weights_only=False, map_location="cpu")
+ckpt = torch.load(ckpt_path, weights_only=False)
 args = ckpt["args"]
 
 in_dim = 2 * 18 * args.seg_len
@@ -40,14 +25,15 @@ model.load_state_dict(ckpt["state_dict"])
 model.to(args.device).eval()
 trainer = SeeKerTrainer.__new__(SeeKerTrainer)
 trainer.model = model
-print(f"checkpoint: {ckpt_path} (epoch {ckpt['epoch']})")
 
 for split in splits:
     key = "validate" if split == "validation" else split
-    dataset_args = {"seg_len": args.seg_len, "dataset": args.dataset, "train_seg_conf_th": args.train_seg_conf_th,
-                    "seg_stride": 1, "vid_path": args.vid_path[key], "split": key}
-    ds = SkeletonSequenceDataset(args.pose_path[key], path_to_vid_dir=args.vid_path[key], evaluate=False,
-                                 filter_conf=args.filter_conf, **dataset_args)
-    avg, per_seg = mean_nll(trainer, ds, args.device)
-    print(f"[{split}] segments: {len(ds)} | mean loss: {avg:.2f} | median: {per_seg.median():.2f} "
-          f"| worst 1%: {per_seg.quantile(0.99):.2f} | last-batch size in training: {len(ds) % 1024}")
+    ds = SkeletonSequenceDataset(args.pose_path[key], seg_len=args.seg_len, dataset=args.dataset)
+    losses = []
+    with torch.no_grad():
+        for data_arr in DataLoader(ds, batch_size=1024):
+            x = torch.permute(data_arr[0], (0, 2, 3, 1))[..., :2].to(args.device).float()
+            losses.append(-trainer.joint_lnp(x).sum(-1).cpu())
+    losses = torch.cat(losses)
+    print(f"[{split}] segments: {len(ds)} | mean: {losses.mean():.2f} | median: {losses.median():.2f} "
+          f"| worst 1%: {losses.quantile(0.99):.2f}")

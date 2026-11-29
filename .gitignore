@@ -4,6 +4,7 @@ data/*
 data/workspace/*
 !data/workspace/pose_raw/
 !data/workspace/gt/
+data/workspace/gt/test
 __pycache__
 exp_dir
 runs
