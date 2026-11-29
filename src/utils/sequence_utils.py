@@ -133,8 +133,9 @@ def split_person_sequence_to_segments(single_pose_np, single_pose_meta, single_p
         single_pose_np, single_pose_keys = impute_missing_frames(single_pose_np, single_pose_keys, seg_len, max_gap)
         single_score_np = single_pose_np[..., -1][:, 0]
     clip_t, kp_count, kp_dim = single_pose_np.shape
-    pose_segs_np = np.empty([0, seg_len, kp_count, kp_dim])
-    pose_score_np = np.empty([0, seg_len])
+    # Collect windows in lists and concatenate once at the end
+    pose_segs_list = []
+    pose_score_list = []
     pose_segs_meta = []
     num_segs = np.ceil((clip_t - seg_len) / seg_dist).astype(np.int64)
     for seg_ind in range(num_segs):
@@ -143,8 +144,8 @@ def split_person_sequence_to_segments(single_pose_np, single_pose_meta, single_p
         if is_seg_continuous(single_pose_keys, start_key, seg_len):
             curr_segment = single_pose_np[start_ind:start_ind + seg_len].reshape(1, seg_len, kp_count, kp_dim)
             curr_score = single_score_np[start_ind:start_ind + seg_len].reshape(1, seg_len)
-            pose_segs_np = np.append(pose_segs_np, curr_segment, axis=0)
-            pose_score_np = np.append(pose_score_np, curr_score, axis=0)
+            pose_segs_list.append(curr_segment)
+            pose_score_list.append(curr_score)
             if dataset == "UBnormal":
                 pose_segs_meta.append([int(scene_id), clip_id, int(single_pose_meta[0]), int(start_key)])
             elif dataset == "MSAD":
@@ -153,5 +154,11 @@ def split_person_sequence_to_segments(single_pose_np, single_pose_meta, single_p
                 pose_segs_meta.append([scene_id, clip_id, int(single_pose_meta[0]), int(start_key)])
             else:
                 pose_segs_meta.append([int(scene_id), int(clip_id), int(single_pose_meta[0]), int(start_key)])
+    if pose_segs_list:
+        pose_segs_np = np.concatenate(pose_segs_list, axis=0).astype(np.float64)
+        pose_score_np = np.concatenate(pose_score_list, axis=0).astype(np.float64)
+    else:
+        pose_segs_np = np.empty([0, seg_len, kp_count, kp_dim])
+        pose_score_np = np.empty([0, seg_len])
     return pose_segs_np, pose_segs_meta, pose_score_np
 
