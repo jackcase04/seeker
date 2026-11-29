@@ -31,7 +31,7 @@ def extract(video_path, out_dir):
     writer = cv2.VideoWriter(vis_path, cv2.VideoWriter_fourcc(*"mp4v"), fps, (w, h))
 
     pose_dict = {}
-    frame_idx = 0
+    frame_idx = -1
 
     while True:
         ret, frame = cap.read()
@@ -39,14 +39,14 @@ def extract(video_path, out_dir):
             break
 
         frame_idx += 1
-        print(f"\rProcessing frame {frame_idx}/{total}", end="", flush=True)
+        print(f"\rProcessing frame {frame_idx + 1}/{total}", end="", flush=True)
 
         results = model.track(frame, persist=True, verbose=False)
         result = results[0]
 
-        frame_entry = {}
+        frame_key = f"{frame_idx:05d}"
 
-        if result.keypoints is not None and result.boxes is not None:
+        if result.keypoints is not None and result.boxes is not None and result.boxes.id is not None:
             kps_xy = result.keypoints.xy.cpu().numpy()    # (N, 17, 2)
             kps_conf = result.keypoints.conf.cpu().numpy() # (N, 17)
             boxes = result.boxes
@@ -55,8 +55,7 @@ def extract(video_path, out_dir):
             confs = boxes.conf.cpu().numpy()
 
             for person_idx in range(len(kps_xy)):
-                track_id = int(ids[person_idx].item()) if ids is not None else person_idx
-                person_id = f"{track_id:04d}"
+                person_id = str(int(ids[person_idx].item()))
 
                 xy = kps_xy[person_idx]    # (17, 2)
                 cf = kps_conf[person_idx]  # (17,)
@@ -65,12 +64,10 @@ def extract(video_path, out_dir):
                 for joint in range(17):
                     keypoints.extend([float(xy[joint, 0]), float(xy[joint, 1]), float(cf[joint])])
 
-                frame_entry[person_id] = {
+                pose_dict.setdefault(person_id, {})[frame_key] = {
                     "keypoints": keypoints,
                     "scores": float(confs[person_idx]),
                 }
-
-        pose_dict[str(frame_idx)] = frame_entry
 
         annotated = result.plot()
         writer.write(annotated)
