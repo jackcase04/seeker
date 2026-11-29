@@ -34,7 +34,7 @@ Lastly, organize the folders for the next steps to work properly. In `data/works
 
 #### 2.4 Data cleaning
 
-The data will also need to be cleaned, so run `python -m src.utils.clean_pose_json.py data/workspace/pose_raw data/workspace/pose video/mp4` to clean the data in place. This removes the first and last 6 seconds of the video, drops person with ID: 0, and drops frames that teleport and latch onto another object.
+The data will also need to be cleaned, so run `python -m src.utils.clean_pose_json.py data/workspace/pose_raw data/workspace/pose video/mp4` to clean the data in place. This removes the first and last 6 seconds of the video, drops person with ID: 0, drops frames that teleport and latch onto another object, and merges all person id's into 1.
 
 ### 3. Training
 ```bash
