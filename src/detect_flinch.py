@@ -64,39 +64,44 @@ threshold = 370.4
 with open("data/workspace/gt/labels.json", mode="r") as file:
     labels = json.load(file)
 
-total_alarms_detected = 0
-total_flinches = 0
-false_alarms = 0
+def evaluate(threshold):
+    total_alarms_detected = 0
+    total_flinches = 0
+    false_alarms = 0
 
-for clip in clip_scores:
-    flinches = labels.get(clip, [])
-    alarms = alarm_frames(clip_scores[clip], threshold, N)
-    
-    # for frame in alarms:
-    for flinch in flinches:
-        total_flinches += 1
-        first_hit = None
+    for clip in clip_scores:
+        flinches = labels.get(clip, [])
+        alarms = alarm_frames(clip_scores[clip], threshold, N)
+        
+        # for frame in alarms:
+        for flinch in flinches:
+            total_flinches += 1
+            first_hit = None
+
+            for a in alarms:
+                if flinch[0] <= a <= flinch[1]:
+                    first_hit = a
+                    break
+
+            if first_hit is not None:
+                total_alarms_detected += 1
+                print(f"{clip} flinch at {flinch[0]}: detected, latency {(a - flinch[0]) / 30:.2f} s")
+            else:
+                print(f"{clip} flinch at {flinch[0]}: missed")
 
         for a in alarms:
-            if flinch[0] <= a <= flinch[1]:
-                first_hit = a
-                break
+            inside = False
+            for flinch in flinches:
+                if flinch[0] <= a <= flinch[1]:
+                    inside = True
+                    break
 
-        if first_hit is not None:
-            total_alarms_detected += 1
-            print(f"{clip} flinch at {flinch[0]}: detected, latency {(a - flinch[0]) / 30:.2f} s")
-        else:
-            print(f"{clip} flinch at {flinch[0]}: missed")
+            if not inside:
+                false_alarms += 1
+                print(f"{clip} false alarm at frame {a}")
 
-    for a in alarms:
-        inside = False
-        for flinch in flinches:
-            if flinch[0] <= a <= flinch[1]:
-                inside = True
-                break
+    print(f"\nDetected {total_alarms_detected} / {total_flinches} ({(total_alarms_detected / total_flinches) * 100}%)\n")
 
-        if not inside:
-            false_alarms += 1
-            print(f"{clip} false alarm at frame {a}")
-
-print(f"Detected {total_alarms_detected} / {total_flinches} ({(total_alarms_detected / total_flinches) * 100}%)")
+for value in [100, 200, 300, 400]:
+    print(f"Evaluating for threshold: {value}")
+    evaluate(value)
