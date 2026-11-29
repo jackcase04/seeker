@@ -63,6 +63,10 @@ def get_all_frame_scores(scores, metadata, args=None, split='test', sigma=0):
         per_frame_scores_root = f'/mnt/sdb1/datasets/MSAD_blur/results/pose/gt/'
         clip_list = os.listdir(per_frame_scores_root)
         clip_list = sorted(fn for fn in clip_list if fn.endswith('.npy'))
+    elif args.dataset == 'workspace':
+        per_frame_scores_root = 'data/workspace/gt/test/'
+        clip_list = os.listdir(per_frame_scores_root)
+        clip_list = sorted(fn for fn in clip_list if fn.endswith('.npy'))
     else:
         per_frame_scores_root = 'data/ShanghaiTech/gt/test_frame_mask/'
         clip_list = os.listdir(per_frame_scores_root)
@@ -98,6 +102,9 @@ def get_scores_in_clip(scores, clip, metadata_np, metadata, per_frame_scores_roo
         scene_id = clip_id
     elif args.dataset == 'MSAD':
         scene_id, clip_id = re.match(r"([a-zA-Z-_]+)(\d+)", clip.replace(".npy", '')).groups()
+    elif args.dataset == 'workspace':
+        clip_id = clip.replace(".npy", "")
+        scene_id = args.dataset
     else:
         scene_id, clip_id = [int(i) for i in clip.replace("label", "001").split('.')[0].split('_')]
         if shanghaitech_hr_skip((args.dataset == 'ShanghaiTech-HR'), scene_id, clip_id):
