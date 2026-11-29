@@ -1,5 +1,8 @@
 .venv/
-data
+data/*
+!data/workspace/
+data/workspace/*
+!data/workspace/pose_raw/
 __pycache__
 exp_dir
 runs
