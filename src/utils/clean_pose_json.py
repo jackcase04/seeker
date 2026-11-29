@@ -2,9 +2,11 @@
 This script is used to clean the JSON data after having generated the "raw" JSONs from the video
 When doing training, the first 6 and last 6 seconds of the videos are dropped since I was walking to and from the camera. Ids with 0 are also dropped.
 Also, frames where the filter "jumps" (a track's skeleton teleports and latches onto another object) are dropped as well
+All tracks are merged into a single person "1" since each clip contains only one worker. Per frame, the detection
+closest to the last kept skeleton is chosen.
 
 Usage:
-    python src/clean_pose_json.py data/workspace/pose_raw data/workspace/pose video/mp4
+    python -m src.utils.clean_pose_json data/workspace/pose_raw data/workspace/pose video/mp4
 """
 
 import json
@@ -26,24 +28,39 @@ def center_and_height(keypoints):
     return (median(xs), median(ys)), max(ys) - min(ys)
 
 
-def drop_jumps(frames):
-    """Return (kept_frames, dropped_frame_numbers) for one person's {frame_key: pose} dict."""
+def merge_and_filter(tracks):
+    by_frame = {}
+    for frames in tracks.values():
+        for k, pose in frames.items():
+            by_frame.setdefault(k, []).append(pose)
+
     kept = {}
+    dropped = []
+    n_multi = 0
     ref = None          # (cx, cy, height, frame) of the last kept frame
     rejected_run = 0    # consecutive frames rejected since ref
-    for k in sorted(frames, key=int):
-        (cx, cy), h = center_and_height(frames[k]["keypoints"])
+    for k in sorted(by_frame, key=int):
+        cands = by_frame[k]
+        if len(cands) > 1:
+            n_multi += 1
+        if ref is None:
+            pick = max(cands, key=lambda p: p["scores"])
+        else:
+            rx, ry = ref[0], ref[1]
+            pick = min(cands, key=lambda p: math.hypot(center_and_height(p["keypoints"])[0][0] - rx,
+                                                       center_and_height(p["keypoints"])[0][1] - ry))
+        (cx, cy), h = center_and_height(pick["keypoints"])
         if ref is not None and rejected_run < RESET_AFTER:
             rx, ry, rh, rk = ref
-            undetected_gap = (int(k) - rk) - rejected_run
+            undetected_gap = (int(k) - rk) - rejected_run   # rejected frames don't earn extra allowance
             if math.hypot(cx - rx, cy - ry) > MAX_JUMP * max(rh, 1.0) * undetected_gap:
                 rejected_run += 1
+                dropped.append(int(k))
                 continue
-        kept[k] = frames[k]
+        kept[k] = pick
         ref = (cx, cy, h, int(k))
         rejected_run = 0
-    dropped = sorted(int(k) for k in frames if k not in kept)
-    return kept, dropped
+    return kept, dropped, n_multi
 
 
 def to_ranges(nums):
@@ -94,19 +111,16 @@ for dirpath, _, filenames in os.walk(in_root):
         with open(os.path.join(dirpath, fn)) as f:
             d = json.load(f)
 
-        cleaned = {}
-        n_jumps = 0
-        jump_lines = []
+        trimmed = {}
         for person, frames in d.items():
             if person == "0":
                 continue
-            kept = {k: v for k, v in frames.items() if first <= int(k) <= last}
-            kept, dropped = drop_jumps(kept)
-            n_jumps += len(dropped)
-            for a, b in to_ranges(dropped):
-                jump_lines.append(f"    person {person}: frames {a}-{b} ({timestamp(a)}, {b - a + 1} frames)")
-            if kept:
-                cleaned[person] = kept
+            trimmed[person] = {k: v for k, v in frames.items() if first <= int(k) <= last}
+
+        kept, dropped, n_multi = merge_and_filter(trimmed)
+        cleaned = {"1": kept} if kept else {}
+        n_jumps = len(dropped)
+        jump_lines = [f"    frames {a}-{b} ({timestamp(a)}, {b - a + 1} frames)" for a, b in to_ranges(dropped)]
 
         out_dir = os.path.join(out_root, os.path.relpath(dirpath, in_root))
         os.makedirs(out_dir, exist_ok=True)
@@ -117,7 +131,8 @@ for dirpath, _, filenames in os.walk(in_root):
         n_in = sum(len(v) for v in d.values())
         n_out = sum(len(v) for v in cleaned.values())
         print(f"{clip}: kept frames {first}-{last} of {n_frames} | detections {n_in} -> {n_out} "
-              f"| tracks {len(d)} -> {len(cleaned)} | jump frames dropped {n_jumps}")
+              f"| tracks {len(d)} -> {len(cleaned)} | multi-detection frames {n_multi} "
+              f"| jump frames dropped {n_jumps}")
         for line in jump_lines:
             print(line)
 

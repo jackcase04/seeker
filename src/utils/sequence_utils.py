@@ -1,5 +1,8 @@
 import numpy as np
 
+# Workspace only
+WORKSPACE_MAX_GAP = 5
+
 
 def clip_to_segments(clip_dict, start_ofst=0, seg_stride=1, seg_len=12, scene_id='', clip_id='',
                          global_pose_data=[], dataset="ShanghaiTech", filter_conf=None):
@@ -82,7 +85,9 @@ def is_seg_continuous(sorted_seg_keys, start_key, seg_len, missing_th=2):
         return False
 
 
-def impute_missing_frames(single_pose_np, single_pose_keys, seg_len):
+def impute_missing_frames(single_pose_np, single_pose_keys, seg_len, max_gap=None):
+    if max_gap is None:
+        max_gap = seg_len
 
     diff = np.diff(single_pose_keys)
     missing_indices = np.where(diff > 1)[0]
@@ -98,7 +103,7 @@ def impute_missing_frames(single_pose_np, single_pose_keys, seg_len):
         length = diff[i]-1
         last = single_pose_keys[i]
 
-        if length > seg_len:
+        if length > max_gap:
             l = i + 1
             continue
         else:
@@ -124,7 +129,8 @@ def split_person_sequence_to_segments(single_pose_np, single_pose_meta, single_p
         single_pose_keys = np.array(single_pose_keys)[certain_frames].tolist()
     diff = np.diff(single_pose_keys)
     if not np.all(diff == 1):
-        single_pose_np, single_pose_keys = impute_missing_frames(single_pose_np, single_pose_keys, seg_len)
+        max_gap = WORKSPACE_MAX_GAP if dataset == "workspace" else None
+        single_pose_np, single_pose_keys = impute_missing_frames(single_pose_np, single_pose_keys, seg_len, max_gap)
         single_score_np = single_pose_np[..., -1][:, 0]
     clip_t, kp_count, kp_dim = single_pose_np.shape
     pose_segs_np = np.empty([0, seg_len, kp_count, kp_dim])
