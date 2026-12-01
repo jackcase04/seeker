@@ -1,6 +1,5 @@
 import json
 import os
-import sys
 import numpy as np
 import torch
 
@@ -8,10 +7,15 @@ from torch.utils.data import DataLoader
 from src.dataset import SkeletonSequenceDataset
 from src.models.partial_autoregressive import PartialAutoregressiveFC
 from src.training import SeeKerTrainer
+from src.args import init_parser
+
+parser = init_parser()
+cli_args = parser.parse_args()
 
 N = 3  # frames in a row above the threshold to raise an alarm
 
-ckpt_path = sys.argv[1]
+ckpt_path = cli_args.checkpoint
+dataset_path = cli_args.dataset
 ckpt = torch.load(ckpt_path, weights_only=False)
 args = ckpt["args"]
 seg_len = args.seg_len
@@ -61,7 +65,7 @@ for i in range(len(losses)):
 
 threshold = 370.4
 
-with open("data/workspace/gt/labels.json", mode="r") as file:
+with open("data/" + dataset_path + "/gt/labels.json", mode="r") as file:
     labels = json.load(file)
 
 def evaluate(threshold):

@@ -1,4 +1,4 @@
-# Earlier Emergency Stops from Human Reactions: Extending SeeKer to Supplement Emergency Stops with Flinch Detection
+# Earlier Emergency Stops from Human Reactions: Supplementing Emergency Stops with Flinch Detection
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -48,9 +48,9 @@ python -m src.seeker --dataset workspace --seed 0 --model_lr 1e-4
 python -m src.seeker --dataset workspace --checkpoint exp_dir/workspace/<checkpoint_folder>/checkpoint_best.pth
 ```
 
-#### 4.2 Detect Flinches Test:
+#### 4.2 Online SeeKer workspace Test:
 ```bash
-python -m src.detect_flinch exp_dir/workspace/<checkpoint_folder>/checkpoint_best.pth clear
+python -m src.seeker_online_workspace --dataset workspace --checkpoint exp_dir/workspace/<checkpoint_folder>/checkpoint_best.pth
 ```
 
 ## Acknowledgments
