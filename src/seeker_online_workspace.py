@@ -13,6 +13,7 @@ parser = init_parser()
 cli_args = parser.parse_args()
 
 N = 3  # frames in a row above the threshold to raise an alarm
+COOLDOWN = 60
 
 ckpt_path = cli_args.checkpoint
 dataset_path = cli_args.dataset
@@ -46,7 +47,7 @@ def alarm_frames(scores, threshold, N):
             run += 1
         else:
             run = 0
-        if run == N:
+        if run == N and (not alarms or frame - alarms[-1] > COOLDOWN):
             alarms.append(frame)
     return alarms
 
@@ -105,6 +106,8 @@ def evaluate(threshold):
                 print(f"{clip} false alarm at frame {a}")
 
     print(f"\nDetected {total_alarms_detected} / {total_flinches} ({(total_alarms_detected / total_flinches) * 100}%)\n")
+
+# evaluate(threshold)
 
 for value in [100, 200, 300, 400]:
     print(f"Evaluating for threshold: {value}")
