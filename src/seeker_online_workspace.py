@@ -90,9 +90,9 @@ def evaluate(threshold):
 
             if first_hit is not None:
                 total_alarms_detected += 1
-                print(f"{clip} flinch at {flinch[0]}: detected, latency {(a - flinch[0]) / 30:.2f} s")
-            else:
-                print(f"{clip} flinch at {flinch[0]}: missed")
+                # print(f"{clip} flinch at {flinch[0]}: detected, latency {(a - flinch[0]) / 30:.2f} s")
+            # else:
+                # print(f"{clip} flinch at {flinch[0]}: missed")
 
         for a in alarms:
             inside = False
@@ -103,12 +103,28 @@ def evaluate(threshold):
 
             if not inside:
                 false_alarms += 1
-                print(f"{clip} false alarm at frame {a}")
+                # print(f"{clip} false alarm at frame {a}")
 
-    print(f"\nDetected {total_alarms_detected} / {total_flinches} ({(total_alarms_detected / total_flinches) * 100}%)\n")
+    # print(f"\nDetected {total_alarms_detected} / {total_flinches} ({(total_alarms_detected / total_flinches) * 100}%)\n")
+    return total_alarms_detected, false_alarms
 
 # evaluate(threshold)
 
-for value in [100, 200, 300, 400]:
-    print(f"Evaluating for threshold: {value}")
-    evaluate(value)
+with open("data/workspace/pose/trim_ranges.json") as f:
+    trim_ranges = json.load(f)
+
+hours = 0
+for clip in clip_scores:
+    first, last = trim_ranges[clip]
+    hours += (last - first + 1) / 30 / 3600
+
+results = {}
+
+for local_threshold in range(-50, 410, 10):
+    results[local_threshold] = {}
+    alarms_detected, false_alarms_detected = evaluate(local_threshold)
+    results[local_threshold]["detected"] = (alarms_detected / 22.0) * 100
+    results[local_threshold]["false_alarms"] = false_alarms_detected / hours
+
+with open("results/result.json", mode="w") as file:
+    json.dump(results, file)
