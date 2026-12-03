@@ -21,16 +21,16 @@ ax2.plot(x_axis, false_alarms, label="false_alarms", color='red')
 ax2.set_yscale("log")
 
 ax1.axvline(370.4, color="gray", linestyle="--", label="calibration threshold")
-ax1.text(365, 80, "Calibration\nthreshold\n(370.4)",color="gray", ha="right", va="center")
+ax1.text(365, 80, "Calibration\nthreshold\n(370.4)",color="gray", ha="right", va="center", fontsize=16)
 
-ax1.set_xlabel("Threshold (-50 to 400)")
-ax1.set_ylabel("flinches detected (%)")
-ax2.set_ylabel("false alarms per hour (log)")
+ax1.set_xlabel("Threshold (-50 to 400)", fontsize=16)
+ax1.set_ylabel("flinches detected (%)", fontsize=16)
+ax2.set_ylabel("false alarms per hour (log)", fontsize=16)
 
 fig.legend(loc="upper right")
 
 title = "Detections vs. False alarms per hour by threshold"
 
-plt.title(title)
+plt.title(title, fontsize=16)
 plt.savefig("results/" + title + '.png')
 # plt.show()

@@ -1,4 +1,4 @@
-# Earlier Emergency Stops from Human Reactions: Supplementing Emergency Stops with Flinch Detection
+# Supplementing Emergency Stops with Flinch Detection using Skeleton-Based Computer Vision
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
