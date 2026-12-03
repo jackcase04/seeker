@@ -2,6 +2,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
+<img src="results/frame.png" width="600">
+
 ## Getting Started
 
 ### 1. Installation
