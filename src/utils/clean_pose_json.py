@@ -40,15 +40,15 @@ def merge_and_filter(tracks):
             by_frame.setdefault(k, []).append(pose)
 
     kept = {}
-    ref = None          # last kept pose and its frame number
-    rejected_run = 0    # consecutive frames rejected since ref
+    ref = None
+    rejected_run = 0
     for k in sorted(by_frame, key=int):
         if ref is None:
             pick = max(by_frame[k], key=lambda p: p["scores"])
         else:
             rx, ry = center(ref)
             pick = min(by_frame[k], key=lambda p: math.dist(center(p), (rx, ry)))
-            undetected_gap = (int(k) - ref_k) - rejected_run   # rejected frames don't earn extra allowance
+            undetected_gap = (int(k) - ref_k) - rejected_run
             if rejected_run < RESET_AFTER and math.dist(center(pick), (rx, ry)) > MAX_JUMP * height(ref) * undetected_gap:
                 rejected_run += 1
                 continue

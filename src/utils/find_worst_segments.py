@@ -41,11 +41,10 @@ with torch.no_grad():
         losses.append(-trainer.joint_lnp(x).sum(-1).cpu())
 losses = torch.cat(losses).numpy()
 
-# Overlapping windows share frames, so one moment shows up in ~seg_len neighbouring segments: report it once.
 events = []
 for i in np.argsort(-losses):
     clip = ds.segs_meta[i][1]
-    frame = int(ds.segs_meta[i][3]) + seg_len - 1  # the model scores the last frame of each window
+    frame = int(ds.segs_meta[i][3]) + seg_len - 1 
     if not any(c == clip and abs(f - frame) < seg_len for c, f, _ in events):
         events.append((clip, frame, losses[i]))
     if len(events) == top_n:

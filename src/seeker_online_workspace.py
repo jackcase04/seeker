@@ -78,7 +78,6 @@ def evaluate(threshold):
         flinches = labels.get(clip, [])
         alarms = alarm_frames(clip_scores[clip], threshold, N)
         
-        # for frame in alarms:
         for flinch in flinches:
             total_flinches += 1
             first_hit = None
